@@ -6,74 +6,74 @@
   "description": "A collection of reusable agent skills grouped by purpose.",
   "plugins": [
     {
-      "name": "apple",
+      "name": "assess",
       "source": "./",
-      "description": "Skills for Apple platform design and development.",
+      "description": "Skills for assessing symptoms and preventive health needs.",
       "skills": [
-        "./skills/apple/ios-design",
-        "./skills/apple/ipados-design",
-        "./skills/apple/macos-design"
+        "./skills/assess/health-interview"
       ]
     },
     {
-      "name": "code",
+      "name": "audit",
       "source": "./",
-      "description": "Skills for software development workflows.",
+      "description": "Skills for auditing and configuring GitHub repository settings.",
       "skills": [
-        "./skills/code/app-ux-writing",
-        "./skills/code/design-taste-frontend",
-        "./skills/code/git-commit-message",
-        "./skills/code/github-repo-settings",
-        "./skills/code/pull-request-message",
-        "./skills/code/web-design"
+        "./skills/audit/github-repo-settings"
       ]
     },
     {
-      "name": "communication",
-      "source": "./",
-      "description": "Skills for professional and workplace communication.",
-      "skills": [
-        "./skills/communication/work-update"
-      ]
-    },
-    {
-      "name": "food",
-      "source": "./",
-      "description": "Skills for cooking and recipe planning.",
-      "skills": [
-        "./skills/food/cook-with-what-you-have"
-      ]
-    },
-    {
-      "name": "health",
-      "source": "./",
-      "description": "Skills for personal health interviews and preventive care planning.",
-      "skills": [
-        "./skills/health/health-interview"
-      ]
-    },
-    {
-      "name": "knowledge",
-      "source": "./",
-      "description": "Skills for reflection and personal knowledge management.",
-      "skills": [
-        "./skills/knowledge/reflect-on-source"
-      ]
-    },
-    {
-      "name": "naming",
-      "source": "./",
-      "description": "Skills for naming projects and products.",
-      "skills": [
-        "./skills/naming/indic-project-naming"
-      ]
-    },
-    {
-      "name": "shopping",
+      "name": "compare",
       "source": "./",
       "description": "Skills for researching and comparing purchases.",
       "skills": [
-        "./skills/shopping/product-comparison"
+        "./skills/compare/product-comparison"
+      ]
+    },
+    {
+      "name": "cook",
+      "source": "./",
+      "description": "Skills for cooking and adapting recipes to available ingredients.",
+      "skills": [
+        "./skills/cook/cook-with-what-you-have"
+      ]
+    },
+    {
+      "name": "design",
+      "source": "./",
+      "description": "Skills for Apple and web interface design.",
+      "skills": [
+        "./skills/design/design-taste-frontend",
+        "./skills/design/ios-design",
+        "./skills/design/ipados-design",
+        "./skills/design/macos-design",
+        "./skills/design/web-design"
+      ]
+    },
+    {
+      "name": "name",
+      "source": "./",
+      "description": "Skills for naming software projects.",
+      "skills": [
+        "./skills/name/indic-project-naming"
+      ]
+    },
+    {
+      "name": "reflect",
+      "source": "./",
+      "description": "Skills for reflecting on sources and capturing personal insights.",
+      "skills": [
+        "./skills/reflect/reflect-on-source"
+      ]
+    },
+    {
+      "name": "write",
+      "source": "./",
+      "description": "Skills for writing app copy, development messages, and work updates.",
+      "skills": [
+        "./skills/write/app-ux-writing",
+        "./skills/write/git-commit-message",
+        "./skills/write/pull-request-message",
+        "./skills/write/work-update"
       ]
     }
   ]

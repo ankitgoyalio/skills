@@ -3,66 +3,66 @@
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "Apple",
-      "description": "Skills for Apple platform design and development.",
-      "skills": [
-        "ios-design",
-        "ipados-design",
-        "macos-design"
-      ]
-    },
-    {
-      "title": "Code",
-      "description": "Skills for software development workflows.",
-      "skills": [
-        "app-ux-writing",
-        "design-taste-frontend",
-        "git-commit-message",
-        "github-repo-settings",
-        "pull-request-message",
-        "web-design"
-      ]
-    },
-    {
-      "title": "Communication",
-      "description": "Skills for professional and workplace communication.",
-      "skills": [
-        "work-update"
-      ]
-    },
-    {
-      "title": "Food",
-      "description": "Skills for cooking and recipe planning.",
-      "skills": [
-        "cook-with-what-you-have"
-      ]
-    },
-    {
-      "title": "Health",
-      "description": "Skills for personal health interviews and preventive care planning.",
+      "title": "Assess",
+      "description": "Skills for assessing symptoms and preventive health needs.",
       "skills": [
         "health-interview"
       ]
     },
     {
-      "title": "Knowledge",
-      "description": "Skills for reflection and personal knowledge management.",
+      "title": "Audit",
+      "description": "Skills for auditing and configuring GitHub repository settings.",
       "skills": [
-        "reflect-on-source"
+        "github-repo-settings"
       ]
     },
     {
-      "title": "Naming",
-      "description": "Skills for naming projects and products.",
+      "title": "Compare",
+      "description": "Skills for researching and comparing purchases.",
+      "skills": [
+        "product-comparison"
+      ]
+    },
+    {
+      "title": "Cook",
+      "description": "Skills for cooking and adapting recipes to available ingredients.",
+      "skills": [
+        "cook-with-what-you-have"
+      ]
+    },
+    {
+      "title": "Design",
+      "description": "Skills for Apple and web interface design.",
+      "skills": [
+        "design-taste-frontend",
+        "ios-design",
+        "ipados-design",
+        "macos-design",
+        "web-design"
+      ]
+    },
+    {
+      "title": "Name",
+      "description": "Skills for naming software projects.",
       "skills": [
         "indic-project-naming"
       ]
     },
     {
-      "title": "Shopping",
-      "description": "Skills for researching and comparing purchases.",
+      "title": "Reflect",
+      "description": "Skills for reflecting on sources and capturing personal insights.",
       "skills": [
-        "product-comparison"
+        "reflect-on-source"
+      ]
+    },
+    {
+      "title": "Write",
+      "description": "Skills for writing app copy, development messages, and work updates.",
+      "skills": [
+        "app-ux-writing",
+        "git-commit-message",
+        "pull-request-message",
+        "work-update"
       ]
     }
   ]

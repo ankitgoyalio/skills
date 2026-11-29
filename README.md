@@ -37,17 +37,17 @@ claude plugin marketplace add ankitgoyalio/skills
 Then install one or more category plugins:
 
 ```bash
-claude plugin install apple@ankitgoyal-skills
-claude plugin install code@ankitgoyal-skills
-claude plugin install communication@ankitgoyal-skills
-claude plugin install food@ankitgoyal-skills
-claude plugin install health@ankitgoyal-skills
-claude plugin install knowledge@ankitgoyal-skills
-claude plugin install naming@ankitgoyal-skills
-claude plugin install shopping@ankitgoyal-skills
+claude plugin install assess@ankitgoyal-skills
+claude plugin install audit@ankitgoyal-skills
+claude plugin install compare@ankitgoyal-skills
+claude plugin install cook@ankitgoyal-skills
+claude plugin install design@ankitgoyal-skills
+claude plugin install name@ankitgoyal-skills
+claude plugin install reflect@ankitgoyal-skills
+claude plugin install write@ankitgoyal-skills
 ```
 
-Each plugin contains the skills in that category. This repository is a third-party marketplace, not an official Claude Code marketplace listing.
+Each plugin contains the skills for that action. If you installed a topic-based plugin, use the new action plugin names above to install the skills you use. This repository is a third-party marketplace, not an official Claude Code marketplace listing.
 
 </details>
 
@@ -66,6 +66,19 @@ The installed skills are regular files. Read them, tailor them to your conventio
 
 Once installed, ask your agent to use a skill by name, for example, `Use $product-comparison to compare these options`, or let it select a model-invoked skill when the task matches.
 
+## Browse by action
+
+| What you want to do | Skills |
+| --- | --- |
+| **Assess** symptoms or preventive health needs | [`health-interview`](./skills/assess/health-interview/SKILL.md) |
+| **Audit** GitHub repository settings | [`github-repo-settings`](./skills/audit/github-repo-settings/SKILL.md) |
+| **Compare** products before buying | [`product-comparison`](./skills/compare/product-comparison/SKILL.md) |
+| **Cook** with ingredients you have | [`cook-with-what-you-have`](./skills/cook/cook-with-what-you-have/SKILL.md) |
+| **Design** interfaces for Apple platforms or the web | [`ios-design`](./skills/design/ios-design/SKILL.md), [`ipados-design`](./skills/design/ipados-design/SKILL.md), [`macos-design`](./skills/design/macos-design/SKILL.md), [`design-taste-frontend`](./skills/design/design-taste-frontend/SKILL.md), [`web-design`](./skills/design/web-design/SKILL.md) |
+| **Name** a software project | [`indic-project-naming`](./skills/name/indic-project-naming/SKILL.md) |
+| **Reflect** on an article, post, video, or book | [`reflect-on-source`](./skills/reflect/reflect-on-source/SKILL.md) |
+| **Write** app copy, development messages, or work updates | [`app-ux-writing`](./skills/write/app-ux-writing/SKILL.md), [`git-commit-message`](./skills/write/git-commit-message/SKILL.md), [`pull-request-message`](./skills/write/pull-request-message/SKILL.md), [`work-update`](./skills/write/work-update/SKILL.md) |
+
 ## Why These Skills Exist
 
 I built these skills to make recurring work with coding agents more deliberate, consistent, and useful.
@@ -74,7 +87,7 @@ I built these skills to make recurring work with coding agents more deliberate, 
 
 **The problem:** Interface language is often treated as decoration after the interaction has already been designed. That leaves people with vague labels, missing context, inconsistent terminology, and promises the product cannot support.
 
-**The fix** is [`app-ux-writing`](./skills/code/app-ux-writing/SKILL.md). It treats language as part of the interaction, using purpose, anticipation, context, and empathy to plan, write, review, or implement app copy. It also keeps terminology, localization, accessibility, and actual product behavior in view.
+**The fix** is [`app-ux-writing`](./skills/write/app-ux-writing/SKILL.md). It treats language as part of the interaction, using purpose, anticipation, context, and empathy to plan, write, review, or implement app copy. It also keeps terminology, localization, accessibility, and actual product behavior in view.
 
 ### #2: Routine Development Messages Still Need Context
 
@@ -82,8 +95,8 @@ I built these skills to make recurring work with coding agents more deliberate, 
 
 **The fix** is to use:
 
-- [`git-commit-message`](./skills/code/git-commit-message/SKILL.md) for concise Conventional Commit messages that accurately describe one logical change.
-- [`pull-request-message`](./skills/code/pull-request-message/SKILL.md) for reviewer-oriented descriptions with a visual summary, before/after evidence, and merge risk.
+- [`git-commit-message`](./skills/write/git-commit-message/SKILL.md) for concise Conventional Commit messages that accurately describe one logical change.
+- [`pull-request-message`](./skills/write/pull-request-message/SKILL.md) for reviewer-oriented descriptions with a visual summary, before/after evidence, and merge risk.
 
 Together, they turn repository evidence into messages that are useful after the immediate task is over.
 
@@ -91,7 +104,7 @@ Together, they turn repository evidence into messages that are useful after the 
 
 **The problem:** Individual contributors often hold the most complete picture of their work, while managers, mentors, and teammates see only fragments. A generic status message can hide decisions, uncertainty, risks, and the help that would move the work forward.
 
-**The fix** is [`work-update`](./skills/communication/work-update/SKILL.md). It uses an adaptive interview to build a shared understanding of the work, challenges vague or unsupported claims, and produces an audience-specific message that is ready to share.
+**The fix** is [`work-update`](./skills/write/work-update/SKILL.md). It uses an adaptive interview to build a shared understanding of the work, challenges vague or unsupported claims, and produces an audience-specific message that is ready to share.
 
 ### #4: Recommendations Need Evidence and Constraints
 
@@ -99,9 +112,9 @@ Together, they turn repository evidence into messages that are useful after the 
 
 **The fix** is a set of research-led workflows:
 
-- [`cook-with-what-you-have`](./skills/food/cook-with-what-you-have/SKILL.md) finds established YouTube recipes and adapts them to the ingredients, equipment, time, and dietary constraints at hand.
-- [`product-comparison`](./skills/shopping/product-comparison/SKILL.md) resolves exact variants, checks current evidence, applies a weighted scorecard, and makes the tradeoffs behind a purchase recommendation visible.
-- [`indic-project-naming`](./skills/naming/indic-project-naming/SKILL.md) develops software project names from defensible Indic language roots, then checks pronunciation, provenance, technical usability, and collisions.
+- [`cook-with-what-you-have`](./skills/cook/cook-with-what-you-have/SKILL.md) finds established YouTube recipes and adapts them to the ingredients, equipment, time, and dietary constraints at hand.
+- [`product-comparison`](./skills/compare/product-comparison/SKILL.md) resolves exact variants, checks current evidence, applies a weighted scorecard, and makes the tradeoffs behind a purchase recommendation visible.
+- [`indic-project-naming`](./skills/name/indic-project-naming/SKILL.md) develops software project names from defensible Indic language roots, then checks pronunciation, provenance, technical usability, and collisions.
 
 Each workflow distinguishes what is known, what is inferred, and what still needs confirmation.
 
@@ -109,7 +122,7 @@ Each workflow distinguishes what is known, what is inferred, and what still need
 
 **The problem:** Highlights and summaries preserve information, but they do not necessarily capture what you think about it. Without reflection, the source's claims, your response, and the agent's synthesis can blur together.
 
-**The fix** is [`reflect-on-source`](./skills/knowledge/reflect-on-source/SKILL.md). It uses a probing interview to develop your position, preserve your answers, and turn them into an approved reflection without inventing agreement or certainty.
+**The fix** is [`reflect-on-source`](./skills/reflect/reflect-on-source/SKILL.md). It uses a probing interview to develop your position, preserve your answers, and turn them into an approved reflection without inventing agreement or certainty.
 
 ### Summary
 
@@ -129,73 +142,57 @@ Run `npm test` for the validator's failure-case tests. If the Claude Code CLI is
 
 The skills split on one axis: who can invoke them. **User-invoked** skills run only when you explicitly select them. **Model-invoked** skills may be selected by you or invoked automatically by a compatible agent when the task fits.
 
-### Apple
-
-Skills for Apple platform design and development.
+### Assess
 
 **Model-invoked**
 
-- **[ios-design](./skills/apple/ios-design/SKILL.md):** Design or review iPhone interfaces for navigation, adaptive layout, controls, accessibility, appearance, permissions, or system entry points.
-- **[ipados-design](./skills/apple/ipados-design/SKILL.md):** Design or review iPad interfaces for resizable windows, adaptive navigation, menu commands, keyboard and pointer input, Pencil, accessibility, or content transfer.
-- **[macos-design](./skills/apple/macos-design/SKILL.md):** Design or review Mac interfaces for menu commands, windows, toolbars, keyboard and pointer input, accessibility, appearance, or system integration.
+- **[health-interview](./skills/assess/health-interview/SKILL.md):** Interview adults about symptoms or prevention, check current guidance, and give care urgency and practical next steps.
 
-### Code
-
-Skills for software development workflows.
+### Audit
 
 **Model-invoked**
 
-- **[app-ux-writing](./skills/code/app-ux-writing/SKILL.md):** Plan, write, review, and implement app interface copy using WWDC UX writing principles.
-- **[design-taste-frontend](./skills/code/design-taste-frontend/SKILL.md):** Design or review landing pages and portfolios with content-led visual direction, conditional references, and artifact-specific evidence.
-- **[git-commit-message](./skills/code/git-commit-message/SKILL.md):** Draft or revise precise Conventional Commit messages from the available intent and repository evidence.
-- **[github-repo-settings](./skills/code/github-repo-settings/SKILL.md):** Audit or configure repository features, pull request merge options, and default-branch protection on GitHub.
-- **[pull-request-message](./skills/code/pull-request-message/SKILL.md):** Draft or revise pull request and merge request bodies using Summary / Evidence / Merge Danger, with compact visuals and explicit rollback risk.
-- **[web-design](./skills/code/web-design/SKILL.md):** Design or review web interfaces for accessibility, semantic interaction, forms, responsive layouts, user preferences, and loading performance.
+- **[github-repo-settings](./skills/audit/github-repo-settings/SKILL.md):** Audit or configure repository features, pull request merge options, and default-branch protection on GitHub.
 
-### Communication
-
-Skills for professional and workplace communication.
+### Compare
 
 **Model-invoked**
 
-- **[work-update](./skills/communication/work-update/SKILL.md):** Interview the user about their work, confirm a shared understanding, and draft an audience-specific update.
+- **[product-comparison](./skills/compare/product-comparison/SKILL.md):** Research and compare exact product variants with current evidence, weighted scorecards, claim checks, and a buyer-specific recommendation.
 
-### Food
-
-Skills for cooking and recipe planning.
+### Cook
 
 **Model-invoked**
 
-- **[cook-with-what-you-have](./skills/food/cook-with-what-you-have/SKILL.md):** Find established YouTube recipes and adapt them to the ingredients and constraints you have.
+- **[cook-with-what-you-have](./skills/cook/cook-with-what-you-have/SKILL.md):** Find established YouTube recipes and adapt them to the ingredients and constraints you have.
 
-### Health
-
-Skills for personal health interviews and preventive care planning.
+### Design
 
 **Model-invoked**
 
-- **[health-interview](./skills/health/health-interview/SKILL.md):** Interview adults about symptoms or prevention, check current guidance, and give care urgency and practical next steps.
+- **[design-taste-frontend](./skills/design/design-taste-frontend/SKILL.md):** Design or review landing pages and portfolios with content-led visual direction, conditional references, and artifact-specific evidence.
+- **[ios-design](./skills/design/ios-design/SKILL.md):** Design or review iPhone interfaces for navigation, adaptive layout, controls, accessibility, appearance, permissions, or system entry points.
+- **[ipados-design](./skills/design/ipados-design/SKILL.md):** Design or review iPad interfaces for resizable windows, adaptive navigation, menu commands, keyboard and pointer input, Pencil, accessibility, or content transfer.
+- **[macos-design](./skills/design/macos-design/SKILL.md):** Design or review Mac interfaces for menu commands, windows, toolbars, keyboard and pointer input, accessibility, appearance, or system integration.
+- **[web-design](./skills/design/web-design/SKILL.md):** Design or review web interfaces for accessibility, semantic interaction, forms, responsive layouts, user preferences, and loading performance.
 
-### Knowledge
-
-Skills for reflection and personal knowledge management.
-
-**Model-invoked**
-
-- **[reflect-on-source](./skills/knowledge/reflect-on-source/SKILL.md):** Reflect on a saved source through an interview, then turn the answers into an approved personal reflection.
-
-### Naming
-
-Skills for naming projects and products.
+### Name
 
 **User-invoked**
 
-- **[indic-project-naming](./skills/naming/indic-project-naming/SKILL.md):** Develop premium, globally pronounceable software project names with defensible Indic language roots.
+- **[indic-project-naming](./skills/name/indic-project-naming/SKILL.md):** Develop premium, globally pronounceable software project names with defensible Indic language roots.
 
-### Shopping
-
-Skills for researching and comparing purchases.
+### Reflect
 
 **Model-invoked**
 
-- **[product-comparison](./skills/shopping/product-comparison/SKILL.md):** Research and compare exact product variants with current evidence, weighted scorecards, claim checks, and a buyer-specific recommendation.
+- **[reflect-on-source](./skills/reflect/reflect-on-source/SKILL.md):** Reflect on a saved source through an interview, then turn the answers into an approved personal reflection.
+
+### Write
+
+**Model-invoked**
+
+- **[app-ux-writing](./skills/write/app-ux-writing/SKILL.md):** Plan, write, review, and implement app interface copy using WWDC UX writing principles.
+- **[git-commit-message](./skills/write/git-commit-message/SKILL.md):** Draft or revise precise Conventional Commit messages from the available intent and repository evidence.
+- **[pull-request-message](./skills/write/pull-request-message/SKILL.md):** Draft or revise pull request and merge request bodies using Summary / Evidence / Merge Danger, with compact visuals and explicit rollback risk.
+- **[work-update](./skills/write/work-update/SKILL.md):** Interview the user about their work, confirm a shared understanding, and draft an audience-specific update.

@@ -1,15 +1,15 @@
 # Skill repository
 
-Skills are organized into category folders under `skills/`:
+Skills are grouped by action in category folders under `skills/`:
 
-- `apple/`: Apple platform design and development
-- `code/`: software development workflows
-- `communication/`: professional and workplace communication
-- `food/`: cooking and recipe planning
-- `health/`: personal health interviews and preventive care planning
-- `knowledge/`: reflection and personal knowledge management
-- `naming/`: naming projects and products
-- `shopping/`: researching and comparing purchases
+- `assess/`: assessing symptoms and preventive health needs
+- `audit/`: auditing and configuring GitHub repository settings
+- `compare/`: researching and comparing purchases
+- `cook/`: cooking and adapting recipes to available ingredients
+- `design/`: Apple and web interface design
+- `name/`: naming software projects
+- `reflect/`: reflecting on sources and capturing personal insights
+- `write/`: writing app copy, development messages, and work updates
 
 Every skill in these folders is part of the published collection and must appear exactly once in both catalogs:
 

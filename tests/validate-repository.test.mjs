@@ -56,25 +56,25 @@ test("accepts the repository fixture", () => {
 
 rejectsMutation("rejects a missing catalog entry", (root) => {
   mutateJson(root, "skills.sh.json", (catalog) => {
-    catalog.groupings.find((group) => group.title === "Code").skills.shift();
+    catalog.groupings.find((group) => group.title === "Write").skills.shift();
   });
 }, /missing published skill `app-ux-writing`/);
 
 rejectsMutation("rejects a duplicate catalog entry", (root) => {
   mutateJson(root, ".claude-plugin/marketplace.json", (catalog) => {
-    const plugin = catalog.plugins.find((plugin) => plugin.name === "code");
+    const plugin = catalog.plugins.find((plugin) => plugin.name === "write");
     plugin.skills.push(plugin.skills[0]);
   });
-}, /skill path `.\/skills\/code\/app-ux-writing` appears more than once/);
+}, /skill path `.\/skills\/write\/app-ux-writing` appears more than once/);
 
 rejectsMutation("rejects a stale catalog entry", (root) => {
   mutateJson(root, ".claude-plugin/marketplace.json", (catalog) => {
-    const plugin = catalog.plugins.find((plugin) => plugin.name === "code");
-    plugin.skills[0] = "./skills/code/removed-skill";
+    const plugin = catalog.plugins.find((plugin) => plugin.name === "write");
+    plugin.skills[0] = "./skills/write/removed-skill";
   });
-}, /stale or unknown skill path `.\/skills\/code\/removed-skill`/);
+}, /stale or unknown skill path `.\/skills\/write\/removed-skill`/);
 
 rejectsMutation("rejects mismatched skill frontmatter", (root) => {
-  const path = resolve(root, "skills/code/app-ux-writing/SKILL.md");
+  const path = resolve(root, "skills/write/app-ux-writing/SKILL.md");
   writeFileSync(path, readFileSync(path, "utf8").replace("name: app-ux-writing", "name: wrong-name"));
 }, /frontmatter name `wrong-name` must match directory name `app-ux-writing`/);

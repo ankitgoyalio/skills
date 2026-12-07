@@ -28,5 +28,10 @@ jobs:
       - name: Run repository validation
         run: npm run validate
 
+      - name: Validate Claude Code marketplace
+        run: npm run validate:claude
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-config
+
       - name: Run validator tests
         run: npm test

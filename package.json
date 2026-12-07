@@ -5,12 +5,21 @@
   "scripts": {
     "test": "node --test",
     "validate": "node scripts/validate-repository.mjs",
-    "validate:claude": "claude plugin validate --strict ."
+    "validate:claude": "npx --yes --package @anthropic-ai/claude-code@2.1.337 claude plugin validate .claude-plugin/marketplace.json --strict"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.20.0"
   },
   "dependencies": {
     "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "markdown-it": "15.0.3",
+    "skills": "1.10.1"
+  },
+  "overrides": {
+    "skills": {
+      "tar": "8.1.4"
+    }
   }
 }

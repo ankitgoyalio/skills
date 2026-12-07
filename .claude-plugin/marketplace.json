@@ -6,74 +6,12 @@
   "description": "A collection of reusable agent skills grouped by purpose.",
   "plugins": [
     {
-      "name": "assess",
-      "source": "./",
-      "description": "Skills for assessing symptoms and preventive health needs.",
-      "skills": [
-        "./skills/assess/health-interview"
-      ]
-    },
-    {
-      "name": "audit",
-      "source": "./",
-      "description": "Skills for auditing and configuring GitHub repository settings.",
-      "skills": [
-        "./skills/audit/github-repo-settings"
-      ]
-    },
-    {
-      "name": "compare",
-      "source": "./",
-      "description": "Skills for researching and comparing purchases.",
-      "skills": [
-        "./skills/compare/product-comparison"
-      ]
-    },
-    {
-      "name": "cook",
-      "source": "./",
-      "description": "Skills for cooking and adapting recipes to available ingredients.",
-      "skills": [
-        "./skills/cook/cook-with-what-you-have"
-      ]
-    },
-    {
-      "name": "design",
-      "source": "./",
-      "description": "Skills for Apple and web interface design.",
-      "skills": [
-        "./skills/design/design-taste-frontend",
-        "./skills/design/ios-design",
-        "./skills/design/ipados-design",
-        "./skills/design/macos-design",
-        "./skills/design/web-design"
-      ]
-    },
-    {
-      "name": "name",
-      "source": "./",
-      "description": "Skills for naming software projects.",
-      "skills": [
-        "./skills/name/indic-project-naming"
-      ]
-    },
-    {
-      "name": "reflect",
-      "source": "./",
-      "description": "Skills for reflecting on sources and capturing personal insights.",
-      "skills": [
-        "./skills/reflect/reflect-on-source"
-      ]
-    },
-    {
       "name": "write",
       "source": "./",
-      "description": "Skills for writing app copy, development messages, and work updates.",
+      "description": "Skills for writing Git commit messages and pull request descriptions.",
       "skills": [
-        "./skills/write/app-ux-writing",
-        "./skills/write/git-commit-message",
-        "./skills/write/pull-request-message",
-        "./skills/write/work-update"
+        "./skills/write/write-git-message",
+        "./skills/write/write-pr-message"
       ]
     }
   ]

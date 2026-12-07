@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import MarkdownIt from "markdown-it";
 import { parseDocument } from "yaml";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -29,6 +31,29 @@ const errors = [];
 const report = (message) => errors.push(message);
 const fromRoot = (path) => resolve(root, path);
 const displayPath = (path) => relative(root, path) || ".";
+const require = createRequire(import.meta.url);
+const markdown = new MarkdownIt({ html: true });
+const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function isMapping(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function nonEmptyString(value) {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function stringArray(value) {
+  return Array.isArray(value) && value.every(nonEmptyString);
+}
+
+function* walkFiles(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) yield* walkFiles(path);
+    else yield path;
+  }
+}
 
 function readText(path) {
   try {
@@ -42,17 +67,26 @@ function readText(path) {
 function readJson(path) {
   const source = readText(path);
   if (source === undefined) return undefined;
+  let value;
   try {
-    return JSON.parse(source);
+    value = JSON.parse(source);
   } catch (error) {
     report(`${displayPath(path)}: invalid JSON (${error.message}).`);
     return undefined;
   }
+  if (!isMapping(value)) {
+    report(`${displayPath(path)}: must be a JSON object.`);
+    return undefined;
+  }
+  return value;
 }
 
 function readYaml(path, label) {
   const source = readText(path);
-  if (source === undefined) return undefined;
+  return source === undefined ? undefined : parseYamlMapping(source, path, label);
+}
+
+function parseYamlMapping(source, path, label) {
   const document = parseDocument(source, { prettyErrors: true });
   if (document.errors.length > 0) {
     for (const error of document.errors) {
@@ -60,8 +94,14 @@ function readYaml(path, label) {
     }
     return undefined;
   }
-  const value = document.toJS();
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+  let value;
+  try {
+    value = document.toJS();
+  } catch (error) {
+    report(`${displayPath(path)}: invalid YAML in ${label} (${error.message}).`);
+    return undefined;
+  }
+  if (!isMapping(value)) {
     report(`${displayPath(path)}: ${label} must be a YAML mapping.`);
     return undefined;
   }
@@ -98,16 +138,14 @@ const categoryDefinitions = [...agentsSource.matchAll(/^- `([^`/]+)\/`: (.+)$/gm
   name: match[1],
   description: match[2].trim(),
 }));
-if (categoryDefinitions.length === 0) {
-  report("AGENTS.md: could not find category definitions in the expected `- `category/`: description` form.");
-}
-
 const skillsRoot = fromRoot("skills");
+const deprecatedDirectory = "deprecated";
 const directoryCategories = existsSync(skillsRoot)
-  ? readdirSync(skillsRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
+  ? readdirSync(skillsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== deprecatedDirectory)
+    .map((entry) => entry.name)
+    .sort()
   : [];
-if (!existsSync(skillsRoot)) report("skills/: directory does not exist.");
-
 const expectedCategoryNames = categoryDefinitions.map(({ name }) => name);
 for (const duplicate of duplicates(expectedCategoryNames)) {
   report(`AGENTS.md: category \`${duplicate}\` is defined more than once.`);
@@ -115,16 +153,29 @@ for (const duplicate of duplicates(expectedCategoryNames)) {
 compareOrdered(directoryCategories, [...expectedCategoryNames].sort(), "skills/: category directories do not match AGENTS.md");
 
 const skills = [];
+const deprecatedRoot = resolve(skillsRoot, deprecatedDirectory);
+if (existsSync(deprecatedRoot) && statSync(deprecatedRoot).isDirectory()) {
+  for (const path of walkFiles(deprecatedRoot)) {
+    if (/[/\\]skill\.md$/i.test(path)) {
+      report(`${displayPath(path)}: deprecated skill entries must be named DEPRECATED-SKILL.md.`);
+    }
+  }
+}
 for (const category of directoryCategories) {
   const categoryPath = fromRoot(`skills/${category}`);
-  if (!existsSync(categoryPath)) continue;
   const entries = readdirSync(categoryPath, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(resolve(categoryPath, entry.name, "SKILL.md")))
+    .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
+  let activeCount = 0;
   for (const directoryName of entries) {
     const directory = resolve(categoryPath, directoryName);
     const skillPath = resolve(directory, "SKILL.md");
+    if (!existsSync(skillPath) || !statSync(skillPath).isFile()) {
+      report(`${displayPath(directory)}: missing required SKILL.md file.`);
+      continue;
+    }
+    activeCount += 1;
     const source = readText(skillPath);
     let frontmatter;
     if (source !== undefined) {
@@ -132,24 +183,20 @@ for (const category of directoryCategories) {
       if (!match) {
         report(`${displayPath(skillPath)}: missing YAML frontmatter delimited by opening and closing \`---\` lines.`);
       } else {
-        const document = parseDocument(match[1], { prettyErrors: true });
-        if (document.errors.length > 0) {
-          for (const error of document.errors) report(`${displayPath(skillPath)}: invalid frontmatter YAML (${error.message}).`);
-        } else {
-          frontmatter = document.toJS();
-          if (frontmatter === null || typeof frontmatter !== "object" || Array.isArray(frontmatter)) {
-            report(`${displayPath(skillPath)}: frontmatter must be a YAML mapping.`);
-            frontmatter = undefined;
-          }
-        }
+        frontmatter = parseYamlMapping(match[1], skillPath, "frontmatter");
       }
     }
 
     const name = frontmatter?.name;
-    if (typeof name !== "string" || name.trim() === "") {
-      report(`${displayPath(skillPath)}: frontmatter \`name\` must be a non-empty string.`);
-    } else if (name !== directoryName) {
+    if (!nonEmptyString(name) || name.length > 64 || !kebabCase.test(name)) {
+      report(`${displayPath(skillPath)}: frontmatter name must be 1–64 characters in lowercase kebab case.`);
+    }
+    if (nonEmptyString(name) && name !== directoryName) {
       report(`${displayPath(skillPath)}: frontmatter name \`${name}\` must match directory name \`${directoryName}\`.`);
+    }
+    const description = frontmatter?.description;
+    if (!nonEmptyString(description) || [...description].length > 1024) {
+      report(`${displayPath(skillPath)}: frontmatter description must be a non-empty string of at most 1024 characters.`);
     }
 
     const agentPath = resolve(directory, "agents/openai.yaml");
@@ -171,7 +218,10 @@ for (const category of directoryCategories) {
     if (frontmatter && "disable-model-invocation" in frontmatter && typeof frontmatter["disable-model-invocation"] !== "boolean") {
       report(`${displayPath(skillPath)}: disable-model-invocation must be a boolean when present.`);
     }
-    if (agent?.policy && "allow_implicit_invocation" in agent.policy && typeof implicitInvocation !== "boolean") {
+    if (agent?.policy !== undefined && !isMapping(agent.policy)) {
+      report(`${displayPath(agentPath)}: policy must be a YAML mapping.`);
+    }
+    if (isMapping(agent?.policy) && "allow_implicit_invocation" in agent.policy && typeof implicitInvocation !== "boolean") {
       report(`${displayPath(agentPath)}: policy.allow_implicit_invocation must be a boolean when present.`);
     }
     if (disableInvocation && implicitInvocation !== false) {
@@ -183,6 +233,7 @@ for (const category of directoryCategories) {
 
     skills.push({ category, directoryName, name, directory, skillPath });
   }
+  if (activeCount === 0) report(`skills/${category}: category has no active skills.`);
 }
 
 const validSkillNames = skills.filter(({ name }) => typeof name === "string" && name.trim() !== "").map(({ name }) => name);
@@ -203,18 +254,18 @@ if (skillsCatalog !== undefined) {
     report("skills.sh.json: `groupings` must be an array.");
   } else {
     const groupings = skillsCatalog.groupings;
-    compareOrdered(groupings.map((group) => group?.title), categoryDefinitions.map(({ name }) => titleFor(name)), "skills.sh.json: category ordering or names do not match AGENTS.md");
+    compareOrdered(groupings.map((group) => nonEmptyString(group?.title) ? group.title : null), categoryDefinitions.map(({ name }) => titleFor(name)), "skills.sh.json: category ordering or names do not match AGENTS.md");
     const listed = [];
     for (let index = 0; index < categoryDefinitions.length; index += 1) {
       const definition = categoryDefinitions[index];
       const group = groupings[index];
-      if (!group) continue;
+      if (!isMapping(group)) continue;
       const expectedDescription = descriptionFor(definition.description);
       if (group.description !== expectedDescription) {
-        report(`skills.sh.json: category \`${group.title ?? index}\` description must be \`${expectedDescription}\` to match AGENTS.md.`);
+        report(`skills.sh.json: category \`${titleFor(definition.name)}\` description must be \`${expectedDescription}\` to match AGENTS.md.`);
       }
-      if (!Array.isArray(group.skills)) {
-        report(`skills.sh.json: category \`${group.title ?? index}\` must contain a skills array.`);
+      if (!stringArray(group.skills)) {
+        report(`skills.sh.json: group ${index + 1} must contain a skills array of non-empty strings.`);
         continue;
       }
       listed.push(...group.skills);
@@ -227,30 +278,48 @@ if (skillsCatalog !== undefined) {
 }
 
 const marketplace = readJson(fromRoot(".claude-plugin/marketplace.json"));
+const pluginNames = new Set();
 if (marketplace !== undefined) {
+  if (!nonEmptyString(marketplace.name) || !kebabCase.test(marketplace.name)) {
+    report(".claude-plugin/marketplace.json: name must be in lowercase kebab case.");
+  }
+  if (!isMapping(marketplace.owner) || !nonEmptyString(marketplace.owner.name)) {
+    report(".claude-plugin/marketplace.json: owner.name must be a non-empty string.");
+  }
   if (!Array.isArray(marketplace.plugins)) {
     report(".claude-plugin/marketplace.json: `plugins` must be an array.");
   } else {
     const plugins = marketplace.plugins;
-    compareOrdered(plugins.map((plugin) => plugin?.name), expectedCategoryNames, ".claude-plugin/marketplace.json: category ordering or names do not match AGENTS.md");
+    compareOrdered(plugins.map((plugin) => nonEmptyString(plugin?.name) ? plugin.name : null), expectedCategoryNames, ".claude-plugin/marketplace.json: category ordering or names do not match AGENTS.md");
     const listed = [];
     for (let index = 0; index < categoryDefinitions.length; index += 1) {
       const definition = categoryDefinitions[index];
       const plugin = plugins[index];
-      if (!plugin) continue;
+      if (!isMapping(plugin)) continue;
+      const pluginName = nonEmptyString(plugin.name) ? plugin.name : definition.name;
+      if (nonEmptyString(plugin.name)) pluginNames.add(plugin.name);
+      const pluginSource = resolveLocalDirectory(plugin.source);
+      if (!pluginSource) {
+        report(`.claude-plugin/marketplace.json: category \`${pluginName}\` source must point to a directory in this repository.`);
+      }
       const skillsGrouping = skillsCatalog?.groupings?.[index];
       const expectedDescription = descriptionFor(definition.description);
       if (plugin.description !== expectedDescription) {
-        report(`.claude-plugin/marketplace.json: category \`${plugin.name ?? index}\` description must be \`${expectedDescription}\` to match AGENTS.md.`);
+        report(`.claude-plugin/marketplace.json: category \`${pluginName}\` description must be \`${expectedDescription}\` to match AGENTS.md.`);
       }
-      if (!Array.isArray(plugin.skills)) {
-        report(`.claude-plugin/marketplace.json: category \`${plugin.name ?? index}\` must contain a skills array.`);
+      if (!stringArray(plugin.skills)) {
+        report(`.claude-plugin/marketplace.json: category \`${pluginName}\` must contain a skills array of non-empty strings.`);
         continue;
       }
       listed.push(...plugin.skills);
       const expectedPaths = (expectedByCategory.get(definition.name) ?? []).map((name) => `./skills/${definition.name}/${name}`);
       compareMembership(plugin.skills, expectedPaths, `.claude-plugin/marketplace.json: ${definition.name} membership is incorrect`);
-      if (skillsGrouping?.skills && Array.isArray(skillsGrouping.skills)) {
+      for (const path of expectedPaths.filter((path) => plugin.skills.includes(path))) {
+        if (pluginSource && resolve(pluginSource, path) !== fromRoot(path)) {
+          report(`.claude-plugin/marketplace.json: skill path \`${path}\` does not point to the active skill from the plugin source.`);
+        }
+      }
+      if (stringArray(skillsGrouping?.skills)) {
         compareOrdered(
           plugin.skills,
           skillsGrouping.skills.map((name) => `./skills/${definition.name}/${name}`),
@@ -273,77 +342,124 @@ if (marketplace !== undefined) {
   }
 }
 
+function resolveLocalDirectory(source) {
+  if (!nonEmptyString(source) || !source.startsWith("./")) return undefined;
+  if (source.split(/[/\\]/).includes("..")) return undefined;
+  const path = fromRoot(source);
+  return existsSync(path) && statSync(path).isDirectory() ? path : undefined;
+}
+
 const readmePath = fromRoot("README.md");
-const readme = readText(readmePath) ?? "";
-const linkedSkillPaths = new Set();
-const referenceDefinitions = new Map(
-  [...readme.matchAll(/^\s{0,3}\[([^\]]+)\]:\s*(?:<([^>]+)>|(\S+))/gm)]
-    .map((match) => [match[1].trim().toLowerCase(), match[2] ?? match[3]]),
-);
-const referencedTargets = [...readme.matchAll(/!?\[([^\]]*)\]\[([^\]]*)\]/g)]
-  .map((match) => referenceDefinitions.get((match[2] || match[1]).trim().toLowerCase()))
-  .filter(Boolean);
-for (const [identifier, target] of referenceDefinitions) {
-  const escapedIdentifier = identifier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`\\[${escapedIdentifier}\\](?![:(])`, "i").test(readme)) referencedTargets.push(target);
-}
-const readmeTargets = [
-  ...[...readme.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]),
-  ...referencedTargets,
-  ...[...readme.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)].map((match) => match[1]),
-];
-for (let target of new Set(readmeTargets)) {
-  target = target.trim();
-  if (target.startsWith("<")) {
-    const closingBracket = target.indexOf(">");
-    if (closingBracket >= 0) target = target.slice(1, closingBracket);
-  } else {
-    target = target.split(/\s+/, 1)[0];
-  }
-  if (/^[a-z][a-z\d+.-]*:/i.test(target) || target.startsWith("//")) continue;
-  const pathPart = target.split("#", 1)[0].split("?", 1)[0];
-  if (pathPart === "") continue;
-  let decoded;
-  try {
-    decoded = decodeURIComponent(pathPart);
-  } catch {
-    report(`README.md: repository-relative link \`${target}\` contains invalid URL encoding.`);
-    continue;
-  }
-  if (isAbsolute(decoded)) {
-    report(`README.md: local link \`${target}\` must be repository-relative.`);
-    continue;
-  }
-  const resolved = resolve(dirname(readmePath), decoded);
-  const relativeTarget = relative(root, resolved);
-  if (relativeTarget === ".." || relativeTarget.startsWith(`..${sep}`)) {
-    report(`README.md: repository-relative link \`${target}\` points outside the repository.`);
-  } else if (!existsSync(resolved)) {
-    report(`README.md: repository-relative link \`${target}\` does not resolve.`);
-  } else {
-    linkedSkillPaths.add(relativeTarget.split(sep).join("/"));
-  }
-}
+const readmeMarkdown = markdown.parse(readText(readmePath) ?? "", {});
+const linkedSkillPaths = checkMarkdownLinks(readmePath, readmeMarkdown);
 for (const { category, directoryName } of skills) {
   const expectedLink = `skills/${category}/${directoryName}/SKILL.md`;
   if (!linkedSkillPaths.has(expectedLink)) report(`README.md: missing a valid link to \`${expectedLink}\`.`);
 }
 
+for (const token of markdownTokens(readmeMarkdown)) {
+  if (token.type !== "fence" && token.type !== "code_block" && token.type !== "code_inline") continue;
+  for (const match of token.content.matchAll(/^\s*(?:\/|claude\s+)plugin\s+install\s+(\S+)/gm)) {
+    const [pluginName, marketplaceName] = match[1].split("@");
+    if (!pluginNames.has(pluginName) || marketplaceName !== marketplace?.name || match[1] !== `${pluginName}@${marketplaceName}`) {
+      report(`README.md: Claude Code install identifier \`${match[1]}\` does not match .claude-plugin/marketplace.json.`);
+    }
+  }
+}
+
+checkMarkdownLinks(agentsPath, markdown.parse(agentsSource, {}));
+const guidePath = fromRoot("SKILL_PUBLISHING.md");
+if (existsSync(guidePath)) checkMarkdownFile(guidePath);
+for (const { directory } of skills) {
+  for (const path of walkFiles(directory)) {
+    if (path.endsWith(".md")) checkMarkdownFile(path, directory);
+  }
+}
+
+function checkMarkdownFile(path, skillDirectory) {
+  const source = readText(path);
+  if (source === undefined) return;
+  const tokens = markdown.parse(source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, ""), {});
+  checkMarkdownLinks(path, tokens, skillDirectory);
+}
+
+function isOutside(directory, path) {
+  const target = relative(directory, path);
+  return target === ".." || target.startsWith(`..${sep}`) || isAbsolute(target);
+}
+
+function checkMarkdownLinks(path, tokens, skillDirectory) {
+  const linked = new Set();
+  for (const { target, navigable } of markdownTargets(tokens)) {
+    if (/^[a-z][a-z\d+.-]*:/i.test(target) || target.startsWith("//")) continue;
+    const pathPart = target.split(/[?#]/, 1)[0];
+    if (pathPart === "") continue;
+    let decoded;
+    try {
+      decoded = decodeURIComponent(pathPart);
+    } catch {
+      report(`${displayPath(path)}: repository-relative link \`${target}\` contains invalid URL encoding.`);
+      continue;
+    }
+    const resolved = resolve(dirname(path), decoded);
+    if (isAbsolute(decoded)) {
+      report(`${displayPath(path)}: local link \`${target}\` must be repository-relative.`);
+    } else if (isOutside(root, resolved)) {
+      report(`${displayPath(path)}: repository-relative link \`${target}\` points outside the repository.`);
+    } else if (skillDirectory && isOutside(skillDirectory, resolved)) {
+      report(`${displayPath(path)}: local link \`${target}\` points outside the skill directory.`);
+    } else if (!existsSync(resolved)) {
+      report(`${displayPath(path)}: repository-relative link \`${target}\` does not resolve.`);
+    } else if (skillDirectory && isOutside(realpathSync(skillDirectory), realpathSync(resolved))) {
+      report(`${displayPath(path)}: local link \`${target}\` resolves outside the skill directory.`);
+    } else if (navigable) {
+      linked.add(relative(root, resolved).split(sep).join("/"));
+    }
+  }
+  return linked;
+}
+
+function* markdownTokens(tokens) {
+  for (const token of tokens) {
+    yield token;
+    if (token.type !== "image" && token.children) yield* markdownTokens(token.children);
+  }
+}
+
+function* markdownTargets(tokens) {
+  for (const token of markdownTokens(tokens)) {
+    if (token.type === "link_open") yield { target: token.attrGet("href"), navigable: true };
+    if (token.type === "image") yield { target: token.attrGet("src"), navigable: false };
+    if (token.type === "html_block" || token.type === "html_inline") {
+      const html = token.content.replace(/<!--[\s\S]*?(?:-->|$)/g, "");
+      for (const tag of html.matchAll(/<(a|img)\b[^>]*>/gi)) {
+        const navigable = tag[1].toLowerCase() === "a";
+        const attribute = navigable ? "href" : "src";
+        const match = tag[0].match(new RegExp(`\\s${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+        if (match) yield { target: match[1] ?? match[2] ?? match[3], navigable };
+      }
+    }
+  }
+}
+
 if (checkSkillsCli) {
-  const executable = process.platform === "win32" ? "npx.cmd" : "npx";
-  const result = spawnSync(executable, ["--yes", "skills@latest", "add", ".", "--list"], {
+  const cli = require.resolve("skills/bin/cli.mjs");
+  const result = spawnSync(process.execPath, [cli, "add", ".", "--list"], {
     cwd: root,
     encoding: "utf8",
     env: { ...process.env, CI: "1", NO_COLOR: "1", FORCE_COLOR: "0" },
     timeout: 120_000,
   });
   const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`.replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, "");
+  const expectedEmptyListing = skills.length === 0
+    && result.status === 1
+    && output.includes("[SKILLS_NO_VALID_SKILLS]");
   if (result.error) {
-    report(`skills CLI: could not run npx --yes skills@latest add . --list (${result.error.message}).`);
-  } else if (result.status !== 0) {
+    report(`skills CLI: could not list skills (${result.error.message}).`);
+  } else if (result.status !== 0 && !expectedEmptyListing) {
     report(`skills CLI: listing command failed with exit code ${result.status}.\n${output.trim()}`);
-  } else {
-    const lines = output.split(/\r?\n/).map((line) => line.replace(/^[│◇◆●○◒◐◓◑└─\s]+/u, "").trimEnd());
+  } else if (!expectedEmptyListing) {
+    const lines = output.split(/\r?\n/).map((line) => line.trimEnd());
     const categoryIndexes = [];
     for (const definition of categoryDefinitions) {
       const title = titleFor(definition.name);
@@ -360,12 +476,16 @@ if (checkSkillsCli) {
     for (let categoryIndex = 0; categoryIndex < categoryDefinitions.length; categoryIndex += 1) {
       const start = categoryIndexes[categoryIndex];
       if (start < 0) continue;
-      const laterIndexes = categoryIndexes.slice(categoryIndex + 1).filter((index) => index >= 0);
-      const end = laterIndexes.length > 0 ? Math.min(...laterIndexes) : lines.length;
+      const nextHeading = lines.findIndex((line, index) => index > start && (line === "General" || categoryIndexes.includes(index)));
+      const end = nextHeading >= 0 ? nextHeading : lines.length;
       const block = lines.slice(start + 1, end);
       const expectedNames = expectedByCategory.get(categoryDefinitions[categoryIndex].name) ?? [];
-      const discovered = expectedNames.filter((name) => block.includes(name));
-      compareOrdered(discovered, expectedNames, `skills CLI: ${categoryDefinitions[categoryIndex].name} discovery is incomplete`);
+      // The installer owns display order inside a group. Catalog order is checked above.
+      const discovered = block.flatMap((line) => {
+        const skill = line.match(/^[│|] {4}([a-z0-9-]+)$/);
+        return skill ? [skill[1]] : [];
+      });
+      compareMembership(discovered, expectedNames, `skills CLI: ${categoryDefinitions[categoryIndex].name} discovery has incorrect membership`);
     }
     const countMatch = output.match(/Found\s+(\d+)\s+skills?/i);
     if (!countMatch || Number(countMatch[1]) !== skills.length) {

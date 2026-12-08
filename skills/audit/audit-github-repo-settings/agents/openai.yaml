@@ -1,0 +1,3 @@
+interface:
+  display_name: "Audit GitHub Repository Settings"
+  short_description: "Audit GitHub settings and verify approved changes"

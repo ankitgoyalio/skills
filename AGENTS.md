@@ -6,4 +6,5 @@
 
 ## Active categories
 
+- `audit/`: auditing GitHub repository settings
 - `write/`: writing Git commit messages and pull request descriptions

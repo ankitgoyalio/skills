@@ -3,6 +3,13 @@
   "notGrouped": "bottom",
   "groupings": [
     {
+      "title": "Audit",
+      "description": "Skills for auditing GitHub repository settings.",
+      "skills": [
+        "audit-github-repo-settings"
+      ]
+    },
+    {
       "title": "Write",
       "description": "Skills for writing Git commit messages and pull request descriptions.",
       "skills": [

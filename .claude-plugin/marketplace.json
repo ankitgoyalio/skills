@@ -6,6 +6,14 @@
   "description": "A collection of reusable agent skills grouped by purpose.",
   "plugins": [
     {
+      "name": "audit",
+      "source": "./",
+      "description": "Skills for auditing GitHub repository settings.",
+      "skills": [
+        "./skills/audit/audit-github-repo-settings"
+      ]
+    },
+    {
       "name": "write",
       "source": "./",
       "description": "Skills for writing Git commit messages and pull request descriptions.",

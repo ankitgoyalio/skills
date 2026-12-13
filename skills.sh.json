@@ -10,6 +10,13 @@
       ]
     },
     {
+      "title": "Resume",
+      "description": "Skills for resuming unfinished tasks.",
+      "skills": [
+        "resume-task"
+      ]
+    },
+    {
       "title": "Write",
       "description": "Skills for writing Git commit messages and pull request descriptions.",
       "skills": [

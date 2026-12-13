@@ -7,4 +7,5 @@
 ## Active categories
 
 - `audit/`: auditing GitHub repository settings
+- `resume/`: resuming unfinished tasks
 - `write/`: writing Git commit messages and pull request descriptions

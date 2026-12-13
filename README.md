@@ -18,7 +18,7 @@ In Claude Code, install the Audit or Write plugin.
 
 ## Skills
 
-- [`audit-github-repo-settings`](./skills/audit/audit-github-repo-settings/SKILL.md) audits repository settings and verifies approved changes.
+- [`audit-github-repo-settings`](./skills/audit/audit-github-repo-settings/SKILL.md) reports GitHub settings gaps and verifies fixes on re-audit. It has read-only scope.
 - [`write-git-message`](./skills/write/write-git-message/SKILL.md) writes a message and commits the selected changes.
 - [`write-pr-message`](./skills/write/write-pr-message/SKILL.md) opens a pull request or updates its title and description.
 

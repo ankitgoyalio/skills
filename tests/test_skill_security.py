@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -123,6 +125,18 @@ class SkillSecurity(unittest.TestCase):
         self.scan(code=2)
         shutil.rmtree(self.second)
         self.scan(code=2)
+
+    def test_astra_requires_explicit_opt_in(self):
+        options = runpy.run_path(str(ROOT / "scripts/scan-skills.py"))["llm_options"]
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture"}, clear=True):
+            self.assertEqual(options(SimpleNamespace(astra=False, llm=False)), {"use_llm": False})
+            config = options(SimpleNamespace(astra=True, llm=False))
+            self.assertTrue(config["use_llm"])
+            self.assertEqual(config["llm_model"], "openai/gpt-6.3-astra")
+            self.assertEqual(config["llm_base_url"], "https://api.openai.com/v1")
+            self.assertEqual(config["llm_reasoning_effort"], "medium")
+            self.assertEqual(os.environ["SKILL_SCANNER_LLM_TEMPERATURE"], "omit")
+        self.scan("--astra", code=2)
 
     def test_initialization_failures(self):
         self.scan("--llm", code=2)

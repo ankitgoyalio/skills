@@ -43,7 +43,24 @@ Require **skill-security** from GitHub Actions and retain **validate** on main. 
 
 Run the hook once with `uvx pre-commit run skill-security --all-files`. To opt into running it before commits, use `uvx pre-commit install`. Cisco's [published hook](https://github.com/cisco-ai-defense/skill-scanner/blob/2.3.3/.pre-commit-hooks.yaml) selects affected packages and has separate defaults. The repository hook runs the same full audit as CI to retain cross-skill checks. CI remains mandatory.
 
-Only with explicit authorization to transmit skill contents, configure `SKILL_SCANNER_LLM_MODEL` and `SKILL_SCANNER_LLM_API_KEY` through a secure environment and run `npm run scan:skills -- --llm`. This supplemental run may incur provider costs and limits. Missing configuration or analyzer failure blocks it. CI never requests this mode. Other cloud analyzers remain disabled.
+## Advisory Astra review
+
+The required audit stays local even when credentials exist. With authorization to send skill instructions, references and code to OpenAI, provide `OPENAI_API_KEY` through a secure environment. Use a dedicated project key with a budget alert. These commands incur API charges.
+
+```fish
+npm run scan:skills -- --astra write-git-message
+npm run scan:skills -- --astra
+```
+
+The Astra profile uses GPT-6.3 Astra with medium reasoning and the same local checks. It leaves automatic severity demotion disabled. Review `skill-reports/astra/` for the reports, including token usage when returned by the provider. Review model findings against the source before acting.
+
+To enable the [advisory workflow](.github/workflows/skill-security-llm.yml) after merging, create a GitHub environment named `skill-security-llm`. Restrict its deployment branches to `main` **before** adding `OPENAI_API_KEY` as an environment secret. Keep this key out of repository-wide secrets. The workflow runs only on the default branch and never on PR events.
+
+- **On demand.** In Actions, select Advisory Astra skill review, choose the default branch and confirm the paid review.
+- **Weekly.** Set the repository variable `ENABLE_WEEKLY_ASTRA` to `true` for Mondays at 04:47 UTC. Remove it to disable scheduled reviews.
+- **Results.** Inspect the job summary and the `astra-skill-reports` artifact within 14 days. Reports can contain source excerpts. High or critical findings and incomplete reviews fail this separate run. Keep it outside required merge checks so provider outages cannot block PRs.
+
+For a different provider, with explicit authorization, configure `SKILL_SCANNER_LLM_MODEL` and `SKILL_SCANNER_LLM_API_KEY` through a secure environment and run `npm run scan:skills -- --llm`. This supplemental run may incur provider costs and limits. Missing configuration or analyzer failure blocks it. The advisory workflow uses the Astra profile only. Other cloud analyzers remain disabled.
 
 ## Implementation and upgrades
 

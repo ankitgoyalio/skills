@@ -127,6 +127,29 @@ def verify(report, sarif, expected, required):
     return counts, any(LEVELS[level] == "error" for level in counts)
 
 
+def llm_options(args):
+    if args.astra:
+        key = os.getenv("OPENAI_API_KEY")
+        require(key, "Set OPENAI_API_KEY for Astra review")
+        # The pinned scanner only auto-omits temperature for earlier reasoning models.
+        os.environ["SKILL_SCANNER_LLM_TEMPERATURE"] = "omit"
+        os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+        return {
+            "use_llm": True,
+            "llm_model": "openai/gpt-6.3-astra",
+            "llm_provider": "openai",
+            "llm_base_url": "https://api.openai.com/v1",
+            "llm_reasoning_effort": "medium",
+            "llm_api_key": key,
+        }
+    if args.llm:
+        require(
+            os.getenv("SKILL_SCANNER_LLM_MODEL") and os.getenv("SKILL_SCANNER_LLM_API_KEY"),
+            "Explicit LLM model and API key required",
+        )
+    return {"use_llm": args.llm}
+
+
 def audit(args, output):
     from skill_scanner import Report, SkillScanner, __version__
     from skill_scanner.core.analyzer_factory import build_analyzers
@@ -143,16 +166,12 @@ def audit(args, output):
     diagnostics = Diagnostics()
     logging.getLogger("skill_scanner").addHandler(diagnostics)
     policy = ScanPolicy.from_preset("balanced")
-    if args.llm:
-        require(
-            os.getenv("SKILL_SCANNER_LLM_MODEL") and os.getenv("SKILL_SCANNER_LLM_API_KEY"),
-            "Explicit LLM model and API key required",
-        )
-    analyzers = build_analyzers(policy, use_behavioral=True, use_llm=args.llm)
+    options = llm_options(args)
+    analyzers = build_analyzers(policy, use_behavioral=True, **options)
     required = {a.get_name() for a in analyzers}
     require(
         {"static_analyzer", "behavioral_analyzer"} <= required
-        and (not args.llm or "llm_analyzer" in required),
+        and (not options["use_llm"] or "llm_analyzer" in required),
         "Required analyzer unavailable",
     )
     with SkillScanner(analyzers=analyzers, policy=policy) as scanner:
@@ -188,6 +207,15 @@ def audit(args, output):
         "| Severity | Findings | Action |",
         "| --- | ---: | --- |",
     ]
+    if args.astra:
+        usage = [result.llm_usage for result in report.scan_results]
+        summary.insert(2, f"Advisory review with {options['llm_model']} (medium reasoning).")
+        if all(usage):
+            inputs = sum(u["input_tokens"] for u in usage)
+            outputs = sum(u["output_tokens"] for u in usage)
+            summary.insert(3, f"Reported tokens: {inputs:,} input and {outputs:,} output.")
+        else:
+            summary.insert(3, "Token usage unavailable for one or more skills.")
     for level, action in LEVELS.items():
         summary.append(f"| {level} | {counts[level]} | {action} |")
         if counts[level] and os.getenv("GITHUB_ACTIONS"):
@@ -205,12 +233,18 @@ def audit(args, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("skill", nargs="?", help="Published skill name. Default: the full catalog.")
-    parser.add_argument("--llm", action="store_true", help="Also send content to a configured LLM")
+    remote = parser.add_mutually_exclusive_group()
+    remote.add_argument(
+        "--astra", action="store_true", help="Send skill content to OpenAI for Astra review"
+    )
+    remote.add_argument("--llm", action="store_true", help="Also send content to a configured LLM")
     args = parser.parse_args()
-    output = Path(os.getenv("SKILL_REPORT_DIR", "skill-reports"))
+    default_dir = "skill-reports/astra" if args.astra else "skill-reports"
+    output = Path(os.getenv("SKILL_REPORT_DIR", default_dir))
+    require(not Path("skill-reports").is_symlink(), "Refusing symlinked report root")
     require(not output.is_symlink(), "Refusing symlinked report directory")
     require(not output.resolve().is_relative_to(ROOT.resolve()), "Keep reports outside skills")
-    output.mkdir(exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for filename in ("summary.md", "results.json", "results.sarif"):
         (output / filename).unlink(missing_ok=True)
     try:

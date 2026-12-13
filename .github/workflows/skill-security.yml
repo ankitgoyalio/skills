@@ -37,7 +37,7 @@ jobs:
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
             if git diff --quiet --no-renames "$BASE" HEAD -- skills skills.sh.json .claude-plugin/marketplace.json \
               package.json scripts/scan-skills.py tests/test_skill_security.py \
-              .github/workflows/skill-security.yml .pre-commit-config.yaml; then
+              .github/workflows/skill-security.yml .github/workflows/skill-security-llm.yml .pre-commit-config.yaml; then
               echo 'No security inputs changed. No audit performed.' >> "$GITHUB_STEP_SUMMARY"
               echo 'needed=false' >> "$GITHUB_OUTPUT"
             else

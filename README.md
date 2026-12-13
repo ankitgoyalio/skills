@@ -1,6 +1,6 @@
 # Skills
 
-Agent skills for auditing GitHub repository settings and writing Git commit messages and pull requests.
+Agent skills for auditing feature coverage and GitHub repository settings, plus writing Git commit messages and pull request descriptions.
 
 ## Install
 
@@ -18,6 +18,7 @@ In Claude Code, install the Audit or Write plugin.
 
 ## Skills
 
+- [`audit-feature-coverage`](./skills/audit/audit-feature-coverage/SKILL.md) finds where a feature is missing or behaves inconsistently across supported ways of using it.
 - [`audit-github-repo-settings`](./skills/audit/audit-github-repo-settings/SKILL.md) reports GitHub settings gaps and verifies fixes on re-audit. It has read-only scope.
 - [`write-git-message`](./skills/write/write-git-message/SKILL.md) writes a message and commits the selected changes.
 - [`write-pr-message`](./skills/write/write-pr-message/SKILL.md) opens a pull request or updates its title and description.
@@ -25,6 +26,7 @@ In Claude Code, install the Audit or Write plugin.
 In Codex, call a skill by name.
 
 ```text
+$audit-feature-coverage Can users find and restore archived projects everywhere they can archive them?
 $audit-github-repo-settings Audit this repository's settings
 $write-git-message Commit the staged changes
 $write-pr-message Open a pull request for this branch

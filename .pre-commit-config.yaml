@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: skill-security
+        name: Check published skills with Cisco Skill Scanner
+        entry: npm run scan:skills
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]

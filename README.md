@@ -31,3 +31,7 @@ $write-pr-message Open a pull request for this branch
 ```
 
 [Deprecated skills](./skills/deprecated/)
+
+## Security review
+
+Run `npm run scan:skills` to audit the published collection locally with Cisco Skill Scanner. See [Skill security](SKILL_SECURITY.md) for setup, individual scans, CI reports and finding reviews.

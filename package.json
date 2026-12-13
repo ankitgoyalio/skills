@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "scan:skills": "uvx --no-config --isolated --python 3.13 --from cisco-ai-skill-scanner==2.3.3 python -I scripts/scan-skills.py",
     "validate": "node scripts/validate-repository.mjs",
     "validate:claude": "npx --yes --package @anthropic-ai/claude-code@2.1.337 claude plugin validate .claude-plugin/marketplace.json --strict"
   },

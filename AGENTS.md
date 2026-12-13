@@ -4,6 +4,8 @@
 
 **Validation.** Run `npm run validate` before finishing any skill change.
 
+**Security.** For skill changes or security reviews, run `npm run scan:skills`. Follow [Skill security](SKILL_SECURITY.md) for findings, incomplete scans and exception requests. Review behavior, coverage, instructions, architecture, specification compliance, maintainability and documentation separately.
+
 ## Active categories
 
 - `audit/`: auditing GitHub repository settings

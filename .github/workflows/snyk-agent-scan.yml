@@ -1,0 +1,45 @@
+name: Scan published skills
+
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snyk-agent-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+
+      - name: Install Snyk Agent Scan
+        working-directory: ${{ runner.temp }}
+        env:
+          UV_TOOL_DIR: ${{ runner.temp }}/scanner/tools
+          UV_TOOL_BIN_DIR: ${{ runner.temp }}/scanner/bin
+        run: uv tool install --python 3.13 snyk-agent-scan==0.7.4
+
+      - name: Verify published skill coverage
+        run: python3 -I scripts/prepare-snyk-scan.py "$RUNNER_TEMP"
+
+      - name: Scan isolated skill entry points
+        working-directory: ${{ runner.temp }}/scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        shell: bash
+        run: |
+          : "${SNYK_TOKEN:?Configure the SNYK_TOKEN Actions secret to run Agent Scan}"
+          # CI requires this flag. Only pass the skill files verified by inspect.
+          shopt -s failglob
+          HOME="$RUNNER_TEMP/scan-home" "$RUNNER_TEMP/scanner/bin/snyk-agent-scan" scan \
+            --ci --dangerously-run-mcp-servers "$PWD"/*/*/SKILL.md

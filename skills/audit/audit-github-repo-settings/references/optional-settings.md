@@ -4,11 +4,11 @@
 
 Read the [release notes configuration path](https://docs.github.com/en/rest/releases/releases#generate-release-notes-content-for-a-release) selected by the user or the release workflow from the intended ref. With no path specified, look for `.github/release.yml` and `.github/release.yaml`. If both exist and the workflow leaves the choice unclear, ask which file to audit. If both are confirmed absent, report that GitHub uses its default configuration. Report unreadable configuration as **Unknown**.
 
-Compare the selected file's concrete category and exclusion labels with `gh api --paginate repos/OWNER/REPO/labels`. Treat `*` as the catch-all. Report missing labels for creation and preserve existing labels unless deletion is explicitly requested.
+Compare the selected file's concrete category and exclusion labels with `gh api --paginate repos/OWNER/REPO/labels`. Treat `*` as the catch-all. List missing labels by category or exclusion.
 
 ## Check Pages
 
-For a repository with an `actions/deploy-pages` workflow, check for `build_type: workflow` using the [Pages API](https://docs.github.com/en/rest/pages/pages). Verify access and eligibility before treating a missing site as a setup task.
+For a repository with an `actions/deploy-pages` workflow, check for `build_type: workflow` using the [Pages API](https://docs.github.com/en/rest/pages/pages). Distinguish a missing site from limited access or plan eligibility.
 
 ## Check security features
 

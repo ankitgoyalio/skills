@@ -159,6 +159,9 @@ def audit(args, output):
     from skill_scanner.core.reporters.sarif_reporter import SARIFReporter
     from skill_scanner.core.scan_policy import ScanPolicy
 
+    if args.astra and os.getenv("SKILL_INPUT_DIR"):
+        # Keep package resolution, the launcher and scanner on the trusted checkout.
+        os.chdir(os.environ["SKILL_INPUT_DIR"])
     expected = discover()
     if args.skill is not None:
         require(args.skill in expected, "Specify a published skill name")
@@ -209,7 +212,7 @@ def audit(args, output):
     ]
     if args.astra:
         usage = [result.llm_usage for result in report.scan_results]
-        summary.insert(2, f"Advisory review with {options['llm_model']} (medium reasoning).")
+        summary.insert(2, f"Security review with {options['llm_model']} (medium reasoning).")
         if all(usage):
             inputs = sum(u["input_tokens"] for u in usage)
             outputs = sum(u["output_tokens"] for u in usage)
@@ -245,6 +248,7 @@ if __name__ == "__main__":
     require(not output.is_symlink(), "Refusing symlinked report directory")
     require(not output.resolve().is_relative_to(ROOT.resolve()), "Keep reports outside skills")
     output.mkdir(parents=True, exist_ok=True)
+    output = output.resolve()
     for filename in ("summary.md", "results.json", "results.sarif"):
         (output / filename).unlink(missing_ok=True)
     try:

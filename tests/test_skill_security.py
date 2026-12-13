@@ -126,7 +126,7 @@ class SkillSecurity(unittest.TestCase):
         shutil.rmtree(self.second)
         self.scan(code=2)
 
-    def test_astra_requires_explicit_opt_in(self):
+    def test_local_astra_requires_explicit_opt_in(self):
         options = runpy.run_path(str(ROOT / "scripts/scan-skills.py"))["llm_options"]
         with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture"}, clear=True):
             self.assertEqual(options(SimpleNamespace(astra=False, llm=False)), {"use_llm": False})
@@ -137,6 +137,57 @@ class SkillSecurity(unittest.TestCase):
             self.assertEqual(config["llm_reasoning_effort"], "medium")
             self.assertEqual(os.environ["SKILL_SCANNER_LLM_TEMPERATURE"], "omit")
         self.scan("--astra", code=2)
+
+    def test_trusted_pr_staging(self):
+        scope = runpy.run_path(str(ROOT / "scripts/skill-scope.py"))
+
+        def git(*args):
+            return subprocess.check_output(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Fixture",
+                    "-c",
+                    "user.email=fixture@example.org",
+                    "-c",
+                    "commit.gpgsign=false",
+                    *args,
+                ],
+                cwd=self.root,
+                text=True,
+            ).strip()
+
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        (self.root / "README.md").write_text("Documentation")
+        git("add", "README.md")
+        git("commit", "-qm", "docs")
+        docs = git("rev-parse", "HEAD")
+        (self.second / "new.md").write_text("Candidate text")
+        (self.root / ".gitattributes").write_text("*.md export-ignore")
+        git("add", ".")
+        git("commit", "-qm", "skill")
+        head = git("rev-parse", "HEAD")
+        (self.second / "new.md").write_text("Working tree")
+        original = Path.cwd()
+        try:
+            os.chdir(self.root)
+            self.assertFalse(scope["needs_scan"](base, docs))
+            self.assertTrue(scope["needs_scan"](docs, head))
+            self.assertTrue(scope["needs_scan"](None, head))
+            staged = self.root / "staged"
+            scope["stage"](head, staged)
+            self.assertEqual({p.name for p in staged.iterdir()}, {"skills", "skills.sh.json"})
+            self.assertEqual((staged / "skills/demo/second/new.md").read_text(), "Candidate text")
+            (self.second / "link").symlink_to("../../../../package.json")
+            git("add", "skills")
+            git("commit", "-qm", "link")
+            with self.assertRaises(ValueError):
+                scope["stage"](git("rev-parse", "HEAD"), self.root / "unsafe")
+        finally:
+            os.chdir(original)
 
     def test_initialization_failures(self):
         self.scan("--llm", code=2)

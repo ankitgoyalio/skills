@@ -4,6 +4,12 @@ on:
   pull_request:
   merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays at 04:17 UTC
+
+concurrency:
+  group: snyk-agent-scan-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -15,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # Compare the checked-out merge result with the event's exact base.
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -29,10 +37,14 @@ jobs:
           UV_TOOL_BIN_DIR: ${{ runner.temp }}/scanner/bin
         run: uv tool install --python 3.13 snyk-agent-scan==0.7.4
 
-      - name: Verify published skill coverage
+      - name: Select and inspect published skills
+        id: prepare
+        env:
+          SCAN_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: python3 -I scripts/prepare-snyk-scan.py "$RUNNER_TEMP"
 
       - name: Scan isolated skill entry points
+        if: steps.prepare.outputs.scan == 'true'
         working-directory: ${{ runner.temp }}/scan
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}

@@ -1,6 +1,7 @@
 """Stage published skills outside the checkout and verify Agent Scan's input."""
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -8,7 +9,16 @@ import sys
 from pathlib import Path
 
 
-def prepare(temp):
+def changed_skills(base):
+    # Treat moves as deletion + addition so both surviving skills are scanned.
+    paths = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--", "skills/"]
+    )
+    return {Path(*os.fsdecode(p).split("/", 3)[:3]) for p in paths.split(b"\0") if p}
+
+
+def prepare(temp, base=None):
+    changed = changed_skills(base) if base else None
     catalog = json.loads(Path("skills.sh.json").read_text())
     names = [name for group in catalog["groupings"] for name in group["skills"]]
     if not names or len(names) != len(set(names)):
@@ -21,6 +31,7 @@ def prepare(temp):
     scan.mkdir()
     home = temp / "scan-home"
     home.mkdir()
+    published = set()
     expected = {}
     for category in root.iterdir():
         if category.name == "deprecated":
@@ -35,8 +46,10 @@ def prepare(temp):
             if not source.is_dir():
                 continue
             name = source.name
-            if name not in names or name in expected or not re.fullmatch("[a-z0-9-]+", name):
+            if name not in names or name in published or not re.fullmatch("[a-z0-9-]+", name):
                 sys.exit(f"Unexpected skill: {source}")
+            published.add(name)
+            selected = changed is None or source in changed
             # Agent Scan 0.7.4 keys results by parent, so siblings need distinct parents.
             target = scan / name / name
             files = []
@@ -45,18 +58,25 @@ def prepare(temp):
                     sys.exit(f"Refusing non-regular input: {path}")
                 if path.is_file():
                     rel = path.relative_to(source)
-                    (target / rel).parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(path, target / rel)
+                    if selected:
+                        (target / rel).parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(path, target / rel)
                     files.append(str(rel))
             if "SKILL.md" not in files:
                 sys.exit(f"Missing SKILL.md in {source}")
-            expected[name] = sorted(files)
+            if selected:
+                expected[name] = sorted(files)
 
-    if set(expected) != set(names):
-        sys.exit(f"Missing published skills: {sorted(set(names) - set(expected))}")
+    if published != set(names):
+        sys.exit(f"Missing published skills: {sorted(set(names) - published)}")
+    if not expected:
+        print("No published skills changed. Skipping Agent Scan.")
+        return False
 
     scanner = temp / "scanner/bin/snyk-agent-scan"
     entries = sorted(scan.glob("*/*/SKILL.md"))
+    if {entry.parent.name for entry in entries} != set(expected):
+        sys.exit("Staged skills did not match the selection")
     result = subprocess.check_output(
         [scanner, "inspect", "--json", *entries], cwd=scan, env={"HOME": str(home)}
     )
@@ -73,7 +93,11 @@ def prepare(temp):
         if skill["name"] != name or files != expected[name]:
             sys.exit(f"Incomplete Agent Scan coverage for {name}")
         print(f"Inspected {name} ({len(files)} files)")
+    return True
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]).resolve())
+    scan = prepare(Path(sys.argv[1]).resolve(), os.environ.get("SCAN_BASE"))
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print(f"scan={str(scan).lower()}", file=output)

@@ -4,8 +4,9 @@
   "groupings": [
     {
       "title": "Audit",
-      "description": "Skills for auditing GitHub repository settings.",
+      "description": "Skills for auditing feature coverage and GitHub repository settings.",
       "skills": [
+        "audit-feature-coverage",
         "audit-github-repo-settings"
       ]
     },

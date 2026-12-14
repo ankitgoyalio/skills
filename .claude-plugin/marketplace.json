@@ -8,8 +8,9 @@
     {
       "name": "audit",
       "source": "./",
-      "description": "Skills for auditing GitHub repository settings.",
+      "description": "Skills for auditing feature coverage and GitHub repository settings.",
       "skills": [
+        "./skills/audit/audit-feature-coverage",
         "./skills/audit/audit-github-repo-settings"
       ]
     },

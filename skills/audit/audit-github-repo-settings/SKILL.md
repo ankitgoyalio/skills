@@ -1,6 +1,7 @@
 ---
 name: audit-github-repo-settings
 description: Audit GitHub settings for Wiki, Issues, pull requests, merges, branch protection, required checks, release labels, Pages, security features, or Actions permissions.
+license: MIT
 ---
 
 # Audit GitHub repository settings

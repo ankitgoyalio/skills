@@ -1,6 +1,7 @@
 ---
 name: resume-task
 description: Continue unfinished work on request, at handoff, or after an interruption.
+license: MIT
 ---
 
 # Resume task

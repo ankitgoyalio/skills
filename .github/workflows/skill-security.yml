@@ -91,29 +91,22 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - name: Check Code Scanning availability
-        id: availability
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/code-scanning/analyses?per_page=1")
-          case "$status" in
-            200) echo 'enabled=true' >> "$GITHUB_OUTPUT" ;;
-            403|404) echo '::warning::Code Scanning unavailable. Review the skill-security-reports artifact.' ;;
-            *) echo "::error::Code Scanning returned HTTP $status"; exit 1 ;;
-          esac
-
+      # GitHub can return 404 for the analyses list until the first upload.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.availability.outputs.enabled == 'true'
         with:
           name: skill-security-reports
           path: ${{ runner.temp }}/reports
 
-      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        if: steps.availability.outputs.enabled == 'true'
+      - id: publish
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: ${{ runner.temp }}/reports/results.sarif
           category: cisco-skill-scanner
           ref: ${{ github.ref }}
           sha: ${{ github.sha }}
+
+      - name: Locate reports after an upload failure
+        if: failure() && steps.publish.outcome == 'failure'
+        run: |
+          echo 'Code Scanning upload failed. Download **skill-security-reports** from this run.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'For access errors, check Code Scanning availability and the workflow token’s `security-events: write` permission. See the upload step for the GitHub error.' >> "$GITHUB_STEP_SUMMARY"

@@ -15,6 +15,14 @@
       ]
     },
     {
+      "name": "resume",
+      "source": "./",
+      "description": "Skills for resuming unfinished tasks.",
+      "skills": [
+        "./skills/resume/resume-task"
+      ]
+    },
+    {
       "name": "write",
       "source": "./",
       "description": "Skills for writing Git commit messages and pull request descriptions.",

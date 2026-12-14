@@ -5,7 +5,7 @@ Agent skills for auditing GitHub repository settings and writing Git commit mess
 ## Install
 
 ```sh
-pnpm dlx skills@latest add ankitgoyalio/skills
+pnpx skills@latest add ankitgoyalio/skills
 ```
 
 In Claude Code, install the Audit or Write plugin.

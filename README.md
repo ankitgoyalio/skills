@@ -5,7 +5,7 @@ Agent skills for auditing feature coverage and GitHub repository settings, resum
 ## Install
 
 ```sh
-npx skills@latest add ankitgoyalio/skills
+pnpx skills@latest add ankitgoyalio/skills
 ```
 
 In Claude Code, choose the plugins you need.
@@ -40,9 +40,13 @@ $write-pr-message Open a pull request for this branch
 From this checkout, install `resume-task` globally for all agents supported by the Skills CLI.
 
 ```sh
-npx skills@latest add . --skill resume-task --global --agent '*'
+pnpx skills@latest add . --skill resume-task --global --agent '*'
 ```
 
 You or an agent can invoke the skill at any point in a task, including mid-session or after a handoff. To resume automatically on reopen, the host must start a turn in the interrupted thread and ask the agent to use `resume-task`. In a fresh session, pass a handoff with the goal, constraints, last confirmed result, and any outstanding job IDs.
 
 [Deprecated skills](./skills/deprecated/)
+
+## Security review
+
+Run `pnpm run scan:skills` to audit the published collection locally with Cisco Skill Scanner. Relevant PRs also require a paid Astra review that sends published skill contents to OpenAI. See [Skill security](SKILL_SECURITY.md) for setup, individual scans, CI reports and finding reviews.

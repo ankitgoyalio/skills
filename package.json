@@ -1,11 +1,13 @@
 {
   "name": "ankitgoyal-skills-repository",
   "private": true,
+  "packageManager": "pnpm@12.29.0",
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "scan:skills": "uvx --no-config --isolated --python 3.13 --from cisco-ai-skill-scanner==2.3.3 python -I scripts/scan-skills.py",
     "validate": "node scripts/validate-repository.mjs",
-    "validate:claude": "npx --yes --package @anthropic-ai/claude-code@2.1.337 claude plugin validate .claude-plugin/marketplace.json --strict"
+    "validate:claude": "pnpx @anthropic-ai/claude-code@2.1.337 plugin validate .claude-plugin/marketplace.json --strict"
   },
   "engines": {
     "node": ">=22.20.0"
@@ -16,10 +18,5 @@
   "devDependencies": {
     "markdown-it": "15.0.3",
     "skills": "1.10.1"
-  },
-  "overrides": {
-    "skills": {
-      "tar": "8.1.4"
-    }
   }
 }

@@ -15,4 +15,4 @@ Move the skill to `skills/deprecated/<category>/<skill-name>/` and rename its en
 
 ## Verify discovery
 
-On a fresh checkout, run `npm ci` with Node.js 22.20 or later. Run `npm run validate` to check discovery with the pinned Skills CLI. An empty collection produces `No skills found`.
+Install [pnpm](https://pnpm.io/installation) at the version pinned in [package.json](package.json). On a fresh checkout, run `pnpm install --frozen-lockfile` with Node.js 22.20 or later. Run `pnpm run validate` to check discovery with the pinned Skills CLI. An empty collection produces `No skills found`.

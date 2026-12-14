@@ -5,7 +5,7 @@ Agent skills for auditing feature coverage and GitHub repository settings, plus 
 ## Install
 
 ```sh
-npx skills@latest add ankitgoyalio/skills
+pnpx skills@latest add ankitgoyalio/skills
 ```
 
 In Claude Code, install the Audit or Write plugin.
@@ -33,3 +33,7 @@ $write-pr-message Open a pull request for this branch
 ```
 
 [Deprecated skills](./skills/deprecated/)
+
+## Security review
+
+Run `pnpm run scan:skills` to audit the published collection locally with Cisco Skill Scanner. Relevant PRs also require a paid Astra review that sends published skill contents to OpenAI. See [Skill security](SKILL_SECURITY.md) for setup, individual scans, CI reports and finding reviews.

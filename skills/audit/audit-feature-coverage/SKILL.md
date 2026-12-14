@@ -1,6 +1,7 @@
 ---
 name: audit-feature-coverage
 description: Find missing entry points, inconsistent feature behavior across clients or integrations, and changes users cannot find or undo.
+license: MIT
 ---
 
 # Audit feature coverage

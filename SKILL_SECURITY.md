@@ -2,16 +2,16 @@
 
 ## Run the offline gate locally
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) with `uvx` and the Node.js version specified in [package.json](package.json). Run these commands from the repository root. The first scan provisions Python 3.13 and the pinned scanner in an isolated environment. No global scanner installation or API key is needed.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) with `uvx`, [pnpm](https://pnpm.io/installation) and Node.js. Use the versions in [package.json](package.json). Run these commands from the repository root. The first scan provisions Python 3.13 and the pinned scanner in an isolated environment. No global scanner installation or API key is needed.
 
 ```fish
-npm run scan:skills -- write-git-message
-npm run scan:skills
+pnpm run scan:skills write-git-message
+pnpm run scan:skills
 ```
 
 The first command accepts a published skill name. The second reproduces the offline CI audit. It recursively checks the full active catalog, including references, scripts and resources. Both enable static analysis and behavioral dataflow analysis. The scanner reads skill code as data. Never run a skill's scripts to investigate a finding.
 
-To require cached dependencies after the initial installation, run `env UV_OFFLINE=1 npm run scan:skills`. A missing cached dependency blocks the run. The default analyzers operate locally without a remote model, analysis account or quota.
+To require cached dependencies after the initial installation, run `env UV_OFFLINE=1 pnpm run scan:skills`. A missing cached dependency blocks the run. The default analyzers operate locally without a remote model, analysis account or quota.
 
 Each run writes a Markdown summary, JSON details and SARIF to `skill-reports/`. Review the current command's exit status first. Installation failures can occur before previous reports are replaced. Keep reports private where necessary because findings can contain excerpts.
 
@@ -48,8 +48,8 @@ Run the hook once with `uvx pre-commit run skill-security --all-files`. To opt i
 Local checks stay offline by default. A separate paid Astra review is mandatory for relevant PRs, including forks, and merge groups. With authorization to send skill instructions, references and code to OpenAI, provide `OPENAI_API_KEY` through a secure environment. Use a dedicated project key with a budget alert. These commands incur API charges.
 
 ```fish
-npm run scan:skills -- --astra write-git-message
-npm run scan:skills -- --astra
+pnpm run scan:skills --astra write-git-message
+pnpm run scan:skills --astra
 ```
 
 The Astra profile uses GPT-6.3 Astra with medium reasoning and the same local checks. It leaves automatic severity demotion disabled. Review `skill-reports/astra/` for the reports, including token usage when returned by the provider. Review model findings against the source before acting.
@@ -58,9 +58,17 @@ The [Astra workflow](.github/workflows/skill-security-llm.yml) follows the offli
 
 ### Maintainer setup
 
-1. Create a GitHub environment named `skill-security-llm`. Restrict its deployment branches to `main` **before** adding `OPENAI_API_KEY` as an environment secret. Keep this key out of repository-wide secrets. Set project limits appropriate for paid scans of contributor content.
-2. Merge the workflow onto the default branch. GitHub cannot run this new `workflow_run` listener from the PR that introduces it.
-3. Rerun Skill security on an open PR or push an update to that PR. Confirm the Astra status appears on its head commit. Require **skill-security-llm** from GitHub Actions alongside **skill-security** and **validate** in the main ruleset. Protect changes to the workflows and scanner with review.
+**Before merging the migration**
+
+1. In [Settings → Environments](https://github.com/ankitgoyalio/skills/settings/environments), choose **New environment**. Enter `skill-security-llm` and select **Configure environment**.
+2. Under **Deployment branches and tags**, choose **Selected branches and tags**. Add one **Branch** rule for `main`. Verify the restriction before adding the key. The trusted workflow runs on `main` even for fork PRs. Leave required reviewers and the wait timer off for automatic runs.
+3. Under **Environment secrets**, select **Add environment secret**. Name it `OPENAI_API_KEY` and paste a dedicated OpenAI project key with billing and access to `gpt-6.3-astra`. Set a usage alert. This is the only required secret. Keep it out of repository secrets and variables. GitHub supplies the workflow token automatically.
+4. Once **skill-security** passes on the migration PR, edit the [main ruleset](https://github.com/ankitgoyalio/skills/settings/rules/23695123). Under **Require status checks to pass**, replace the previous scanner check with **skill-security** from GitHub Actions and keep **validate**. Save and merge the migration. GitHub loads the new listener only after it reaches the default branch.
+
+**After merging, before merging other PRs**
+
+5. In **Actions → Astra skill review → Run workflow**, select `main` and confirm the paid review. Check the summary and `astra-skill-reports` artifact. This tests the environment and provider.
+6. Update a PR containing a skill change against the new main branch. Confirm **Skill security** succeeds, **Astra skill review** scans the expected skills and the PR head receives **skill-security-llm**. Add that exact GitHub Actions status to the same ruleset and save. Keep **publish-sarif** optional. Protect workflow and scanner changes with review.
 
 Once required, an absent or pending status blocks merging. A failed prerequisite, missing key, provider error, incomplete report or high/critical finding blocks approval. Fix the cause and rerun the workflow for the affected SHA. A manual main-branch scan cannot approve a PR. Unrelated changes get an explicit no-audit status when the comparison confirms no relevant diff.
 
@@ -68,7 +76,7 @@ Once required, an absent or pending status blocks merging. A failed prerequisite
 - **Weekly.** Set the repository variable `ENABLE_WEEKLY_ASTRA` to `true` for Mondays at 04:47 UTC. Remove it to disable scheduled reviews.
 - **Results.** Inspect the job summary and the `astra-skill-reports` artifact within 14 days. Reports can contain source excerpts. The weekly setting has no effect on PR enforcement.
 
-For a different provider, with explicit authorization, configure `SKILL_SCANNER_LLM_MODEL` and `SKILL_SCANNER_LLM_API_KEY` through a secure environment and run `npm run scan:skills -- --llm`. This supplemental run may incur provider costs and limits. Missing configuration or analyzer failure blocks it. The automated Astra workflow uses the Astra profile only. Other cloud analyzers remain disabled.
+For a different provider, with explicit authorization, configure `SKILL_SCANNER_LLM_MODEL` and `SKILL_SCANNER_LLM_API_KEY` through a secure environment and run `pnpm run scan:skills --llm`. This supplemental run may incur provider costs and limits. Missing configuration or analyzer failure blocks it. The automated Astra workflow uses the Astra profile only. Other cloud analyzers remain disabled.
 
 ## Implementation and upgrades
 
@@ -79,8 +87,8 @@ Detection rules and severity scales differ from the previous service. There is n
 For upgrades, verify a stable [release](https://github.com/cisco-ai-defense/skill-scanner/releases) against [PyPI](https://pypi.org/project/cisco-ai-skill-scanner/). Change the package pin once, review the SDK's analyzer names, policy, failure reporting and output schema, then run the commands below. Compare rule IDs and severity changes before approval. The scanner version is pinned, while transitive dependencies resolve through uv.
 
 ```fish
-npm run scan:skills
+pnpm run scan:skills
 python3 -I tests/test_skill_security.py
-npm run validate
-npm test
+pnpm run validate
+pnpm test
 ```

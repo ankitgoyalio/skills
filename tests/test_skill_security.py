@@ -21,7 +21,7 @@ class SkillSecurity(unittest.TestCase):
         self.root = Path(temp.name)
         self.output = self.root / "skill-reports"
         (self.root / "scripts").mkdir()
-        for file in ("package.json", "scripts/scan-skills.py"):
+        for file in ("package.json", "pnpm-workspace.yaml", "scripts/scan-skills.py"):
             shutil.copy(ROOT / file, self.root / file)
         (self.root / "skills.sh.json").write_text(
             json.dumps({"groupings": [{"skills": ["first", "second"]}]})
@@ -41,7 +41,7 @@ class SkillSecurity(unittest.TestCase):
             if k in os.environ
         }
         result = subprocess.run(
-            ["npm", "run", "scan:skills", "--", *args],
+            ["pnpm", "run", "scan:skills", *args],
             check=False,
             cwd=self.root,
             timeout=120,

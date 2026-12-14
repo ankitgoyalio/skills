@@ -1,0 +1,5 @@
+overrides:
+  "skills>tar": "8.1.4"
+
+# Scanner commands only need uvx. Install Node dependencies explicitly for validation.
+verifyDepsBeforeRun: false

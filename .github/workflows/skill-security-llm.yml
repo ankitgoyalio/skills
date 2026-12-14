@@ -81,6 +81,11 @@ jobs:
           BASE: ${{ github.event.workflow_run.pull_requests[0].base.sha }}
         run: python3 -I scripts/skill-scope.py
 
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        if: steps.scope.outputs.needed == 'true'
+        with:
+          install: false
+
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: steps.scope.outputs.needed == 'true'
         with:
@@ -89,7 +94,7 @@ jobs:
 
       - name: Provision the scanner before exposing the key
         if: steps.scope.outputs.needed == 'true'
-        run: npm run scan:skills -- --help
+        run: pnpm run scan:skills --help
 
       - name: Review published skills with Astra
         id: scan
@@ -99,7 +104,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           SKILL_REPORT_DIR: ${{ runner.temp }}/astra-reports
           SKILL_INPUT_DIR: ${{ env.REVIEW_SHA && format('{0}/skill-input', runner.temp) || '' }}
-        run: npm run scan:skills -- --astra
+        run: pnpm run scan:skills --astra
 
       - name: Summarize review
         if: always() && steps.scope.outputs.needed == 'true'

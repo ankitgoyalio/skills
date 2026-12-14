@@ -3,7 +3,7 @@ repos:
     hooks:
       - id: skill-security
         name: Check published skills with Cisco Skill Scanner
-        entry: npm run scan:skills
+        entry: pnpm run scan:skills
         language: system
         pass_filenames: false
         always_run: true

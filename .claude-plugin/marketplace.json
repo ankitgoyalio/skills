@@ -8,10 +8,11 @@
     {
       "name": "audit",
       "source": "./",
-      "description": "Skills for auditing feature coverage and GitHub repository settings.",
+      "description": "Skills for auditing feature coverage and GitHub repository settings, and studying visual references.",
       "skills": [
         "./skills/audit/audit-feature-coverage",
-        "./skills/audit/audit-github-repo-settings"
+        "./skills/audit/audit-github-repo-settings",
+        "./skills/audit/study-reference"
       ]
     },
     {

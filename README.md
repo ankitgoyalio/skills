@@ -1,6 +1,6 @@
 # Skills
 
-Agent skills for auditing feature coverage and GitHub repository settings, resuming unfinished tasks, and writing Git commit messages and pull request descriptions.
+Agent skills for studying visual references, auditing feature coverage and GitHub repository settings, resuming unfinished tasks, and writing Git commit messages and pull request descriptions.
 
 ## Install
 
@@ -21,6 +21,7 @@ In Claude Code, choose the plugins you need.
 
 - [`audit-feature-coverage`](./skills/audit/audit-feature-coverage/SKILL.md) finds where a feature is missing or behaves inconsistently across supported ways of using it.
 - [`audit-github-repo-settings`](./skills/audit/audit-github-repo-settings/SKILL.md) reports GitHub settings gaps and verifies fixes on re-audit. It has read-only scope.
+- [`study-reference`](./skills/audit/study-reference/SKILL.md) studies webpages, screenshots and recordings to recommend what to borrow, adapt, combine or skip for your project. It also supports standalone audits, comparisons, inventories and design token extraction.
 - [`resume-task`](./skills/resume/resume-task/SKILL.md) checks what finished or is still running before continuing an unfinished task.
 - [`write-git-message`](./skills/write/write-git-message/SKILL.md) writes a message and commits the selected changes.
 - [`write-pr-message`](./skills/write/write-pr-message/SKILL.md) opens a pull request or updates its title and description.
@@ -30,6 +31,7 @@ In Codex, call a skill by name.
 ```text
 $audit-feature-coverage Can users find and restore archived projects everywhere they can archive them?
 $audit-github-repo-settings Audit this repository's settings
+$study-reference What can we borrow from these two screenshots for our orders table while keeping the same number of rows visible?
 $resume-task Pick up where we left off
 $write-git-message Commit the staged changes
 $write-pr-message Open a pull request for this branch

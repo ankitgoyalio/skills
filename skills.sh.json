@@ -11,6 +11,13 @@
       ]
     },
     {
+      "title": "Design",
+      "description": "Skills for designing and reviewing user interfaces.",
+      "skills": [
+        "design-taste"
+      ]
+    },
+    {
       "title": "Resume",
       "description": "Skills for resuming unfinished tasks.",
       "skills": [

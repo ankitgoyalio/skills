@@ -8,6 +8,7 @@
 
 ## Active categories
 
-- `audit/`: auditing feature coverage and GitHub repository settings
+- `audit/`: auditing feature coverage and GitHub repository settings, and studying visual references
+- `design/`: designing and reviewing user interfaces
 - `resume/`: resuming unfinished tasks
 - `write/`: writing Git commit messages and pull request descriptions
